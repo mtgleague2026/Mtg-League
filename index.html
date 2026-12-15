@@ -110,6 +110,12 @@
   .card strong { color: var(--text); }
   .card .meta { color: var(--muted); font-size: .88rem; margin: 2px 0 4px; }
   .card.passato { opacity: .82; }
+  .card.acceso { border-color: var(--luce); animation: evento-acceso 1.6s ease-in-out infinite; }
+  @keyframes evento-acceso {
+    0%, 100% { box-shadow: 0 0 0 1px var(--luce), 0 0 6px color-mix(in srgb, var(--luce) 25%, transparent); }
+    50%      { box-shadow: 0 0 0 2px var(--luce), 0 0 26px color-mix(in srgb, var(--luce) 70%, transparent), inset 0 0 18px color-mix(in srgb, var(--luce) 18%, transparent); }
+  }
+  @media (prefers-reduced-motion: reduce) { .card.acceso { animation: none; box-shadow: 0 0 0 2px var(--luce), 0 0 18px color-mix(in srgb, var(--luce) 55%, transparent); } }
   a { color: var(--gold); }
 
   /* Pulsanti dentro le card */
@@ -1427,11 +1433,12 @@ window.SuoniLega = (function () {
     classificaOrdinata = [...(d.classifica || [])].sort((a, b) => b.punti - a.punti).map((g, i) => ({ ...g, pos: i + 1 }));
     disegnaClassifica();
 
-    // Eventi: prima i prossimi, poi quelli passati
+    // Eventi: prima i prossimi, poi quelli passati ("accendi" = il riquadro lampeggia nel colore scelto dal pannello)
+    const LUCI_EVENTO = { rosso: "#ff3b3b", verde: "#2fd36b", blu: "#3b8bff", arancione: "#ff9a1f" };
     const cardEvento = (e, passato) => {
       const i = ordineEventi.indexOf(e), note = tr(e, "note");
       return `
-      <div class="card ${passato ? "passato" : ""}"><strong>${esc(e.nome)}</strong>
+      <div class="card ${passato ? "passato" : ""} ${LUCI_EVENTO[e.accendi] ? "acceso" : ""}" ${LUCI_EVENTO[e.accendi] ? `style="--luce:${LUCI_EVENTO[e.accendi]}"` : ""}><strong>${esc(e.nome)}</strong>
       <div class="meta">${dataBreve(e.data)} · ${T("ore")} ${esc(e.ora)} · ${esc(e.formato)}</div>
       <div class="acapo">${stile(esc(e.luogo))}${note ? (e.luogo ? " — " : "") + stile(esc(note)) : ""}</div>
       ${e.classifica || e.linkDecklist ? `<div class="azioni">

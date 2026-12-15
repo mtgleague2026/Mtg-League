@@ -82,6 +82,17 @@
   .schede button.attivo { border-color: var(--gold); color: var(--gold); }
 
   .voce .azioni { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; }
+  /* Pulsante "Accendi": fa lampeggiare l'evento sul sito */
+  .accendi-box { position: relative; }
+  .accendi-btn .pallino { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: #555; }
+  .accendi-btn.acceso { border-color: var(--acc); color: var(--text); box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 55%, transparent); }
+  .accendi-btn.acceso .pallino { background: var(--acc); box-shadow: 0 0 6px var(--acc); }
+  .accendi-menu { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 20; display: flex; flex-direction: column; gap: 2px; min-width: 160px;
+                  background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  .accendi-menu[hidden] { display: none; }
+  .accendi-menu button { display: flex; align-items: center; gap: 8px; background: transparent; border: 0; text-align: left; padding: 7px 9px; border-radius: 6px; }
+  .accendi-menu button:hover, .accendi-menu button.scelto { background: var(--bg); }
+  .accendi-menu .pallino { width: 12px; height: 12px; border-radius: 50%; flex: none; }
 
   .intesta { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
   .intesta h2 { margin: 0; }
@@ -561,11 +572,21 @@ function disegnaLista(p, k) {
 
     const azioni = document.createElement("div");
     azioni.className = "azioni";
-    azioni.innerHTML = `
+    azioni.innerHTML = (k === "eventi" ? pulsanteAccendi(voce) : "") + `
       <button class="piccolo" data-a="su" ${i === 0 ? "disabled" : ""} title="Sposta su">↑</button>
       <button class="piccolo" data-a="giu" ${i === lista.length - 1 ? "disabled" : ""} title="Sposta giù">↓</button>
       <button class="piccolo elimina" data-a="del">Elimina</button>`;
     azioni.onclick = e => {
+      const scelta = e.target.closest("[data-luce]");
+      if (scelta) {                                   // colore scelto nel menu "Accendi"
+        if (scelta.dataset.luce) voce.accendi = scelta.dataset.luce; else delete voce.accendi;
+        segnaModificato(); disegna(); return;
+      }
+      if (e.target.closest(".accendi-btn")) {         // apre / chiude il menu dei colori
+        const m = azioni.querySelector(".accendi-menu");
+        document.querySelectorAll(".accendi-menu").forEach(x => { if (x !== m) x.hidden = true; });
+        m.hidden = !m.hidden; return;
+      }
       const a = e.target.dataset.a; if (!a) return;
       if (a === "del" && !confirm("Eliminare questa voce?")) return;
       if (a === "del") lista.splice(i, 1);
@@ -577,6 +598,23 @@ function disegnaLista(p, k) {
     p.appendChild(card);
   });
 }
+
+// "Accendi": l'evento lampeggia sul sito nel colore scelto
+const LUCI = { rosso: ["Rosso", "#ff3b3b"], verde: ["Verde", "#2fd36b"], blu: ["Blu", "#3b8bff"], arancione: ["Arancione", "#ff9a1f"] };
+function pulsanteAccendi(voce) {
+  const c = LUCI[voce.accendi];
+  return `<div class="accendi-box">
+    <button class="piccolo accendi-btn ${c ? "acceso" : ""}" ${c ? `style="--acc:${c[1]}"` : ""} title="Fa lampeggiare l'evento sul sito">
+      <span class="pallino"></span>${c ? "Acceso: " + c[0].toLowerCase() : "Accendi"}</button>
+    <div class="accendi-menu" hidden>
+      ${Object.entries(LUCI).map(([v, [nome, col]]) =>
+        `<button data-luce="${v}" class="${voce.accendi === v ? "scelto" : ""}"><span class="pallino" style="background:${col}"></span>${nome}</button>`).join("")}
+      <button data-luce=""><span class="pallino" style="background:#555"></span>Spento</button>
+    </div></div>`;
+}
+document.addEventListener("click", e => {             // clic fuori: chiude il menu
+  if (!e.target.closest(".accendi-box")) document.querySelectorAll(".accendi-menu").forEach(m => m.hidden = true);
+});
 
 function disegnaClassifica(p) {
   const lista = dati.classifica;
