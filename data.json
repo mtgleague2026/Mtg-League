@@ -1,7 +1,7 @@
 {
   "nomeLega": "Premodern delle\nLande Desolate",
   "sottotitolo": "Classifica, eventi e decklist della nostra community",
-  "ultimoAggiornamento": "2026-12-10",
+  "ultimoAggiornamento": "2026-12-15",
   "news": [
     {
       "data": "2026-12-10",
@@ -35,7 +35,8 @@
       "formato": "Premodern",
       "luogo": "GameLover - Via Castello, 10, 26013 Crema CR",
       "note": "ISCRIZIONI APERTE!\nLink nelle NEWS!",
-      "linkDecklist": ""
+      "linkDecklist": "",
+      "accendi": "verde"
     },
     {
       "data": "2027-02-13",
